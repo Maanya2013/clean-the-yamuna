@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean the Yamuna</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #87CEEB 0%, #a3d9ff 30%, #4db8ff 70%, #1a75ff 100%);
+    font-family: Arial, sans-serif;
+  }
+
+  canvas {
+    display: block;
+    background: linear-gradient(to bottom, #99ddff, #3399ff);
+    border: 3px solid #0055aa;
+  }
+
+  #gameTitle {
+    position: absolute;
+    top: 10px;
+    width: 100%;
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: #004080;
+    text-shadow: 1px 1px 2px white;
+  }
+
+  #rules {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255,255,255,0.8);
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    width: 180px;
+  }
+
+  #credits {
+    position: absolute;
+    bottom: 5px;
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    background: rgba(255,255,255,0.8);
+    color: #003366;
+    padding: 5px;
+  }
+
+  #score {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px black;
+  }
+</style>
+</head>
+<body>
+  <div id="gameTitle">🌊 Clean the Yamuna 🌊</div>
+  <div id="rules">
+    <b>Rules:</b><br>
+    🗑️ Tap garbage to earn +10 points.<br>
+    🐟 Don’t tap fish or plants (-5 points).<br>
+    ⏰ New items appear every 10 seconds.<br>
+    🌿 Keep the river clean and score high!
+  </div>
+  <div id="score">Score: 0</div>
+  <canvas id="gameCanvas"></canvas>
+  <div id="credits">Made by: <b>Maanya Aggarwal</b> and <b>Saesha Arora</b> of Class 9-A</div>
+
+<script>
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let score = 0;
+  let items = [];
+  let itemId = 0;
+
+  const garbageImages = ["🗑️", "🪣", "🥤", "🍬", "🧃"];
+  const fishImages = ["🐟", "🐠", "🐡", "🌿"];
+
+  function randomX() {
+    return Math.random() * (canvas.width - 50);
+  }
+
+  function randomY() {
+    return Math.random() * (canvas.height - 150) + 80;
+  }
+
+  function addGarbage() {
+    items.push({
+      id: itemId++,
+      type: "garbage",
+      emoji: garbageImages[Math.floor(Math.random() * garbageImages.length)],
+      x: randomX(),
+      y: randomY(),
+      size: 40
+    });
+  }
+
+  function addFishOrPlant() {
+    items.push({
+      id: itemId++,
+      type: "fish",
+      emoji: fishImages[Math.floor(Math.random() * fishImages.length)],
+      x: randomX(),
+      y: randomY(),
+      size: 40
+    });
+  }
+
+  function drawItems() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let item of items) {
+      ctx.font = `${item.size}px Arial`;
+      ctx.fillText(item.emoji, item.x, item.y);
+    }
+  }
+
+  function handleClick(x, y) {
+    for (let i = 0; i < items.length; i++) {
+      let item = items[i];
+      if (
+        x > item.x - 20 && x < item.x + 40 &&
+        y > item.y - 40 && y < item.y + 20
+      ) {
+        if (item.type === "garbage") {
+          score += 10;
+        } else {
+          score -= 5;
+        }
+        items.splice(i, 1);
+        document.getElementById("score").textContent = "Score: " + score;
+        break;
+      }
+    }
+  }
+
+  canvas.addEventListener("click", (e) => handleClick(e.clientX, e.clientY));
+  canvas.addEventListener("touchstart", (e) => {
+    let touch = e.touches[0];
+    handleClick(touch.clientX, touch.clientY);
+  });
+
+  function gameLoop() {
+    drawItems();
+    requestAnimationFrame(gameLoop);
+  }
+
+  // Start with 5 garbage
+  for (let i = 0; i < 5; i++) addGarbage();
+
+  // Add new items every 10 seconds
+  setInterval(() => {
+    for (let i = 0; i < 3; i++) addGarbage();
+    for (let i = 0; i < 2; i++) addFishOrPlant();
+  }, 10000);
+
+  gameLoop();
+</script>
+</body>
+</html>
